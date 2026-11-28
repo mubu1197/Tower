@@ -214,9 +214,9 @@ dialog::backdrop{background:rgba(5,6,7,.86);backdrop-filter:blur(3px)}
 
 /* 황금의 룬 */
 .finale{text-align:center;background:radial-gradient(ellipse at 50% 38%,rgba(217,179,108,.13),transparent 60%),var(--bg)}
-.sigil{width:170px;height:170px;margin:0 auto 44px;position:relative}
-.sigil svg{width:100%;height:100%;overflow:visible}
-.sigil .glow{position:absolute;inset:20%;border-radius:50%;background:var(--rune);filter:blur(36px);opacity:.35;animation:pulse 5s ease-in-out infinite}
+.rune-art{position:relative;width:min(640px,100%);margin:0 auto 20px}
+.rune-art img{position:relative;width:100%;aspect-ratio:1/1;object-fit:cover;-webkit-mask-image:radial-gradient(circle at 50% 46%,#000 34%,transparent 71%);mask-image:radial-gradient(circle at 50% 46%,#000 34%,transparent 71%)}
+.rune-art .glow{position:absolute;inset:22%;border-radius:50%;background:var(--rune);filter:blur(60px);opacity:.28;animation:pulse 5s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.6;transform:scale(1.15)}}
 .finale .narrow p{margin:0 0 1.2em}
 .finale .ask{font-family:var(--display);font-size:clamp(20px,3vw,26px);color:var(--rune);margin-top:36px;line-height:1.7}
@@ -443,13 +443,9 @@ footer b{font-family:var(--latin);letter-spacing:.3em;color:var(--rune);font-wei
 
 <section id="golden" class="finale" data-floor="100" data-label="정상">
   <div class="wrap">
-    <div class="sigil rv"><div class="glow"></div>
-      <svg viewBox="0 0 170 170" fill="none" stroke="#d9b36c" stroke-width="1.2">
-        <circle cx="85" cy="85" r="80" opacity=".35"/><circle cx="85" cy="85" r="62" opacity=".6"/>
-        <path d="M85 18 130 85 85 152 40 85Z"/><path d="M85 40v90M58 70l54 30M112 70l-54 30"/>
-        <circle cx="85" cy="85" r="6" fill="#d9b36c"/>
-      </svg>
-    </div>
+    <figure class="rune-art rv"><div class="glow"></div>
+      <img src="img/golden-rune.webp" alt="탑 정상의 석조 제단 위에 떠 있는, 균열이 간 황금의 룬" loading="lazy">
+    </figure>
     <div class="head rv" style="margin-bottom:40px"><p class="num">VII</p><h2>황금의 룬</h2><div class="orn"><i></i></div></div>
     <div class="narrow rv">
       <p>탑의 최상층에는 외신이 탑과 함께 심어 놓은 타락한 룬, 황금의 룬이 있다.</p>
