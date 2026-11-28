@@ -3,18 +3,612 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tower</title>
+<title>TOWER — 탑을 오르는 자들의 기록</title>
+<meta name="description" content="외신이 꽂아 넣은 탑, 죽지 못하는 불사자들, 그리고 정상의 황금의 룬. 챗봇 「Tower」의 세계관 설정집.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap" rel="stylesheet">
 <style>
-  html,body{height:100%;margin:0}
-  body{display:flex;align-items:center;justify-content:center;background:#0d0c0f;color:#c9c2b8;font-family:'Trebuchet MS','Noto Sans KR',sans-serif;text-align:center}
-  h1{font-size:clamp(28px,8vw,48px);letter-spacing:.2em;color:#a68a54;margin:0 0 12px}
-  p{margin:0;color:#8a7d6a}
+:root{
+  --bg:#0e1012;        /* 찬 석재 */
+  --bg2:#14171a;
+  --panel:#181c20;
+  --line:#2a3036;
+  --text:#c9c5ba;      /* 바랜 뼈 */
+  --title:#ede6d3;
+  --mute:#8c8a82;
+  --rune:#d9b36c;      /* 황금의 룬 */
+  --rune-dim:#8f7643;
+  --ember:#b5543f;     /* 불씨 */
+  --serif:'Gowun Batang',serif;
+  --display:'Song Myung',serif;
+  --latin:'Cinzel',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--serif);line-height:1.85;font-size:16px;word-break:keep-all;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+::selection{background:var(--rune-dim);color:var(--title)}
+
+/* ── 층 게이지 ── */
+.gauge{position:fixed;left:28px;top:50%;transform:translateY(-50%);height:min(62vh,560px);width:44px;z-index:20;pointer-events:none}
+.gauge .rail{position:absolute;left:21px;top:0;bottom:0;width:1px;background:linear-gradient(var(--rune-dim),var(--line) 30%,var(--line))}
+.gauge .fill{position:absolute;left:21px;bottom:0;width:1px;height:0;background:var(--rune);box-shadow:0 0 8px var(--rune);transition:height .5s ease}
+.gauge .mark{position:absolute;left:15px;width:13px;height:13px;border:1px solid var(--rune);background:var(--bg);transform:rotate(45deg);bottom:0;margin-bottom:-6px;transition:bottom .5s ease}
+.gauge .lab{position:absolute;left:44px;bottom:0;margin-bottom:-10px;white-space:nowrap;font-family:var(--latin);font-size:13px;letter-spacing:.12em;color:var(--rune);transition:bottom .5s ease}
+.gauge .end{position:absolute;left:44px;font-family:var(--latin);font-size:10px;letter-spacing:.2em;color:var(--mute)}
+.gauge .end.t{top:-6px}.gauge .end.b{bottom:-6px}
+
+/* ── 상단 바 ── */
+.nav{position:fixed;top:0;left:0;right:0;height:56px;z-index:30;display:flex;align-items:center;gap:20px;padding:0 24px;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(14,16,18,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:var(--line)}
+.nav .brand{flex:none;font-family:var(--latin);font-weight:700;letter-spacing:.32em;font-size:15px;color:var(--rune);text-decoration:none}
+.nav ul{display:flex;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{position:relative;display:block;padding:8px 11px;font-size:14px;color:var(--mute);text-decoration:none;white-space:nowrap;transition:color .25s}
+.nav a.l:hover{color:var(--title)}
+.nav a.l.on{color:var(--title)}
+.nav a.l.on::after{content:"";position:absolute;left:11px;right:11px;bottom:2px;height:1px;background:var(--rune)}
+.nav .prog{position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--rune);box-shadow:0 0 6px var(--rune)}
+section,header{scroll-margin-top:56px}
+
+/* ── 우측 점 ── */
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:6px}
+.dots a{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:20px;text-decoration:none}
+.dots i{width:8px;height:8px;border:1px solid var(--mute);transform:rotate(45deg);transition:background .25s,border-color .25s,transform .25s}
+.dots span{font-size:13px;color:var(--title);opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;text-shadow:0 1px 6px #000}
+.dots a:hover span,.dots a:focus-visible span{opacity:1;transform:none}
+.dots a:hover i{border-color:var(--title)}
+.dots a.on i{background:var(--rune);border-color:var(--rune);transform:rotate(45deg) scale(1.25)}
+
+/* ── 히어로 ── */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;justify-content:center;text-align:center;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:url(img/hero.webp) center 30%/cover no-repeat;z-index:-2;transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,18,.15) 0%,rgba(14,16,18,.05) 40%,rgba(14,16,18,.75) 75%,var(--bg) 100%)}
+@keyframes drift{to{transform:scale(1.1) translateY(-1.5%)}}
+.hero .inner{padding:0 16px 13vh;max-width:760px}
+.eyebrow{font-family:var(--latin);letter-spacing:.42em;font-size:12px;color:var(--rune);margin:0 0 18px}
+.hero h1{font-family:var(--latin);font-weight:700;font-size:clamp(56px,13vw,148px);letter-spacing:.24em;margin:0 0 6px -.24em;padding-left:.24em;color:var(--title);line-height:1;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+.hero .sub{font-family:var(--display);font-size:clamp(18px,2.6vw,24px);color:var(--title);margin:0 0 26px;letter-spacing:.08em}
+.hero .lead{color:#d8d2c3;margin:0 auto;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.cue{margin-top:44px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--mute);text-decoration:none;letter-spacing:.2em}
+.cue i{width:1px;height:46px;background:linear-gradient(var(--rune),transparent);animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:bottom}}
+
+/* ── 공통 섹션 ── */
+section{padding:120px 24px}
+.wrap{max-width:1040px;margin:0 auto}
+.narrow{max-width:700px;margin:0 auto}
+.head{text-align:center;margin-bottom:64px}
+.num{font-family:var(--latin);font-size:13px;letter-spacing:.4em;color:var(--rune);margin:0 0 14px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,5vw,44px);color:var(--title);margin:0;letter-spacing:.06em;line-height:1.3}
+.head p{color:var(--mute);margin:14px 0 0}
+.orn{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px auto 0;width:220px}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rune-dim))}
+.orn::after{transform:scaleX(-1)}
+.orn i{width:7px;height:7px;border:1px solid var(--rune);transform:rotate(45deg)}
+h3{font-family:var(--display);font-weight:400;color:var(--title);font-size:24px;margin:0 0 12px;letter-spacing:.04em}
+
+/* 서문 */
+.prologue{background:var(--bg);padding-top:60px}
+.prologue blockquote{margin:0;font-size:clamp(17px,2.2vw,20px);line-height:2.2;text-align:center;color:var(--title)}
+.prologue blockquote p{margin:0 0 1.2em}
+.prologue em{font-style:normal;color:var(--rune)}
+
+/* 세계: 연대기 */
+.chron{position:relative;display:grid;gap:56px}
+.chron::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:1px;background:var(--line)}
+.era{display:grid;grid-template-columns:1fr 64px 1fr;align-items:start}
+.era .dot{justify-self:center;width:15px;height:15px;margin-top:12px;border:1px solid var(--rune);background:var(--bg);transform:rotate(45deg);position:relative;z-index:1}
+.era .tag{font-family:var(--latin);font-size:12px;letter-spacing:.3em;color:var(--rune);margin-bottom:6px}
+.era .body p{margin:0}
+.era:nth-child(odd) .body{grid-column:1;grid-row:1;text-align:right}
+.era:nth-child(odd) .dot{grid-column:2;grid-row:1}
+.era:nth-child(even) .dot{grid-column:2;grid-row:1}
+.era:nth-child(even) .body{grid-column:3;grid-row:1}
+.era.now .dot{background:var(--ember);border-color:var(--ember);box-shadow:0 0 14px var(--ember)}
+.era.now .tag{color:var(--ember)}
+
+.erosion{margin:72px auto 0;max-width:700px;border:1px solid rgba(181,84,63,.35);background:linear-gradient(180deg,rgba(181,84,63,.08),transparent);padding:28px 30px;text-align:center}
+.erosion .tag{font-family:var(--latin);font-size:12px;letter-spacing:.3em;color:var(--ember);margin-bottom:8px}
+.erosion p{margin:0}
+
+/* 다섯 나라 */
+.nations{display:grid;gap:0;border-top:1px solid var(--line)}
+.nation{display:grid;grid-template-columns:230px 1fr 1fr;gap:32px;padding:34px 0;border-bottom:1px solid var(--line);align-items:start}
+.nation .id{display:flex;gap:16px;align-items:flex-start}
+.nation svg{flex:none;width:42px;height:42px}
+.nation h3{margin:0;font-size:24px}
+.nation .rg{font-size:13px;color:var(--mute);line-height:1.6;margin-top:4px}
+.nation .lbl{font-family:var(--latin);font-size:11px;letter-spacing:.3em;color:var(--mute);margin:0 0 4px}
+.nation p{margin:0}
+.nation .fall p{color:var(--title)}
+.nation .rem{margin-top:14px}
+.nation .rem p{color:var(--mute);font-size:15px}
+
+/* 기슭 */
+.places{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:84px}
+.place{border:1px solid var(--line);padding:24px 22px;background:var(--panel)}
+.place b{display:block;font-family:var(--display);font-weight:400;font-size:19px;color:var(--title);margin-bottom:6px}
+.place p{margin:0;font-size:15px}
+.factions{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.faction{border-top:2px solid var(--rune-dim);padding-top:22px}
+.faction.foe{border-color:var(--ember)}
+.faction.neu{border-color:var(--mute)}
+.faction .lbl{font-family:var(--latin);font-size:11px;letter-spacing:.3em;color:var(--mute);margin-bottom:6px}
+.faction p{margin:0}
+.sub-h{font-family:var(--display);font-size:24px;color:var(--title);text-align:center;margin:0 0 28px;font-weight:400}
+
+/* 오르는 법 */
+.climb{margin-top:96px}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.rule{border:1px solid var(--line);padding:26px 22px;background:var(--bg)}
+.rule .k{font-family:var(--latin);font-size:11px;letter-spacing:.3em;color:var(--rune);margin-bottom:8px}
+.rule b{display:block;font-family:var(--display);font-weight:400;font-size:20px;color:var(--title);margin-bottom:8px}
+.rule p{margin:0;font-size:15px}
+
+/* 용어집 */
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:0}
+.gloss div{padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:110px 1fr;gap:16px}
+.gloss dt{font-family:var(--display);color:var(--rune);font-size:17px}
+.gloss dd{margin:0;font-size:15px}
+
+/* 탑 */
+.tower{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.facts div{padding:18px 4px;border-bottom:1px solid var(--line)}
+.facts div:nth-child(odd){padding-right:18px}
+.facts dt{font-family:var(--latin);font-size:11px;letter-spacing:.3em;color:var(--mute);margin-bottom:4px}
+.facts dd{margin:0;font-family:var(--display);font-size:22px;color:var(--title)}
+.laws{list-style:none;margin:0;padding:0;counter-reset:law}
+.laws li{counter-increment:law;position:relative;padding:0 0 22px 52px}
+.laws li::before{content:counter(law,upper-roman);position:absolute;left:0;top:2px;font-family:var(--latin);color:var(--rune);font-size:15px;width:36px;text-align:center;border-right:1px solid var(--line)}
+.laws b{color:var(--title);font-weight:700}
+
+/* 룬과 불사자 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{background:var(--panel);border:1px solid var(--line);padding:36px 32px;position:relative}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(217,179,108,.08);pointer-events:none}
+.card ul{margin:0;padding:0;list-style:none}
+.card li{padding:8px 0 8px 20px;position:relative;border-bottom:1px dashed var(--line)}
+.card li:last-child{border:0}
+.card li::before{content:"";position:absolute;left:2px;top:19px;width:5px;height:5px;background:var(--rune-dim);transform:rotate(45deg)}
+.rune-ico{width:46px;height:46px;margin-bottom:18px}
+
+/* 영역 */
+.tier{margin-bottom:80px}
+.tier-h{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:24px}
+.tier-h .range{font-family:var(--latin);color:var(--rune);letter-spacing:.2em;font-size:14px}
+.tier-h h3{margin:0;font-size:22px}
+.tier-h span.d{margin-left:auto;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.zone{position:relative;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:pointer;padding:0;color:inherit;font:inherit;text-align:left;transition:border-color .3s}
+.zone img{width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.78);transition:transform .7s ease,filter .5s}
+.zone::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,16,18,0) 35%,rgba(14,16,18,.92) 100%)}
+.zone .fl{position:absolute;top:10px;left:12px;z-index:1;font-family:var(--latin);font-size:12px;letter-spacing:.14em;color:var(--title);text-shadow:0 1px 6px #000}
+.zone .nm{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;font-family:var(--display);font-size:17px;line-height:1.35;color:var(--title)}
+.zone .nm small{display:block;font-family:var(--serif);font-size:12px;color:var(--mute);margin-top:4px;line-height:1.4}
+.zone:hover,.zone:focus-visible{border-color:var(--rune-dim);outline:none}
+.zone:hover img,.zone:focus-visible img{transform:scale(1.06);filter:saturate(1) brightness(.95)}
+.zone.special{border-color:var(--rune-dim)}
+.zone.special .fl{color:var(--rune)}
+
+/* 대화상자 */
+dialog{border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:0;max-width:980px;width:calc(100% - 32px);max-height:calc(100svh - 32px)}
+dialog::backdrop{background:rgba(5,6,7,.86);backdrop-filter:blur(3px)}
+.dlg{display:grid;grid-template-columns:1fr 1fr;min-height:480px}
+.dlg .pic{background:#000}
+.dlg .pic img{width:100%;height:100%;object-fit:cover}
+.dlg .txt{padding:44px 40px;position:relative;overflow:auto}
+.dlg .fl{font-family:var(--latin);letter-spacing:.3em;font-size:13px;color:var(--rune)}
+.dlg h3{font-size:32px;margin:8px 0 22px}
+.dlg .lbl{font-family:var(--latin);font-size:11px;letter-spacing:.3em;color:var(--mute);margin:22px 0 4px}
+.dlg p{margin:0}
+.dlg .rec{color:var(--title);border-left:2px solid var(--rune-dim);padding-left:16px}
+.dlg .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:20px;cursor:pointer}
+.dlg .nav{display:flex;gap:8px;margin-top:34px}
+.dlg .nav button{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;padding:10px;cursor:pointer}
+.dlg button:hover{border-color:var(--rune-dim);color:var(--title)}
+
+/* 황금의 룬 */
+.finale{text-align:center;background:radial-gradient(ellipse at 50% 38%,rgba(217,179,108,.13),transparent 60%),var(--bg)}
+.sigil{width:170px;height:170px;margin:0 auto 44px;position:relative}
+.sigil svg{width:100%;height:100%;overflow:visible}
+.sigil .glow{position:absolute;inset:20%;border-radius:50%;background:var(--rune);filter:blur(36px);opacity:.35;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6;transform:scale(1.15)}}
+.finale .narrow p{margin:0 0 1.2em}
+.finale .ask{font-family:var(--display);font-size:clamp(20px,3vw,26px);color:var(--rune);margin-top:36px;line-height:1.7}
+
+/* 동료 */
+.allies .panel{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg));padding:56px 32px;text-align:center}
+.slots{display:flex;justify-content:center;gap:12px;margin:30px 0 8px;flex-wrap:wrap}
+.slots span{width:54px;height:72px;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--latin);color:var(--line);font-size:20px}
+footer{border-top:1px solid var(--line);padding:40px 24px 60px;text-align:center;color:var(--mute);font-size:13px}
+footer b{font-family:var(--latin);letter-spacing:.3em;color:var(--rune);font-weight:500}
+
+/* 등장 */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease}
+.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* ── 반응형 ── */
+@media (max-width:1180px){.gauge{left:12px}}
+@media (max-width:1100px){.gauge{display:none}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .rules{grid-template-columns:1fr 1fr}
+  .places{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  section{padding:84px 16px}
+  .dots{display:none}
+  .nav{gap:10px;padding:0 0 0 16px;background:rgba(14,16,18,.9);border-bottom-color:var(--line)}
+  .nav .brand{font-size:13px;letter-spacing:.24em}
+  .nav ul{margin-left:0;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .nav a.l{padding:8px 9px;font-size:13px}
+  .split,.pair{grid-template-columns:1fr;gap:36px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .chron::before{left:7px}
+  .era{grid-template-columns:30px 1fr}
+  .era .dot{justify-self:start;margin-top:10px}
+  .era:nth-child(odd) .body,.era:nth-child(even) .body{grid-column:2;text-align:left}
+  .era:nth-child(odd) .dot,.era:nth-child(even) .dot{grid-column:1}
+  .nation{grid-template-columns:1fr;gap:16px;padding:28px 0}
+  .places,.factions,.rules,.gloss{grid-template-columns:1fr}
+  .gloss div{grid-template-columns:96px 1fr}
+  .erosion{padding:24px 18px}
+  .dlg{grid-template-columns:1fr}
+  .dlg .pic img{aspect-ratio:1/1;height:auto}
+  .dlg .txt{padding:28px 20px}
+  .card{padding:28px 20px}
+  .tier-h{flex-wrap:wrap}.tier-h span.d{margin-left:0;width:100%}
+}
 </style>
 </head>
 <body>
-  <div>
+
+<div class="gauge" aria-hidden="true">
+  <span class="end t">100F</span>
+  <div class="rail"></div><div class="fill"></div><div class="mark"></div><div class="lab">지상</div>
+</div>
+<nav class="nav" aria-label="섹션 이동">
+  <a class="brand" href="#top">TOWER</a>
+  <ul id="nav-list"></ul>
+  <div class="prog"></div>
+</nav>
+<nav class="dots" id="dots" aria-label="섹션 바로가기"></nav>
+
+<header class="hero" id="top" data-floor="0" data-label="지상">
+  <div class="inner">
+    <p class="eyebrow">THE TOWER OF ANANKE</p>
     <h1>TOWER</h1>
-    <p>준비 중입니다.</p>
+    <p class="sub">탑을 오르는 자들의 기록</p>
+    <p class="lead">외신이 꽂아 넣은 탑이 세계를 침식하고 있다.<br>죽지 못하는 자들은 오늘도 정상을 향해 오른다.</p>
+    <a class="cue" href="#prologue">오르기 시작하다<i></i></a>
   </div>
+</header>
+
+<section id="prologue" class="prologue" data-floor="0" data-label="지상">
+  <div class="narrow rv">
+    <blockquote>
+      <p>세계는 평화로웠다.<br>다섯 나라가 있었고, 검과 마법이 있었고, 내일이 있었다.</p>
+      <p>어느 날, 외신 <em>아난케</em>가 세계에 탑을 꽂아 넣었다.<br>땅은 썩어 들어갔고, 사람들은 역병으로 죽어 갔다.</p>
+      <p>이제 남은 것은 죽지 못하는 자들뿐이다.<br>그들은 탑을 오른다. 정상의 <em>황금의 룬</em>을 손에 넣기 위해.</p>
+    </blockquote>
+  </div>
+</section>
+
+<section id="world" data-floor="0" data-label="지상">
+  <div class="wrap">
+    <div class="head rv"><p class="num">I</p><h2>무너진 세계</h2><p>탑이 오기 전과 후, 그리고 지금</p><div class="orn"><i></i></div></div>
+    <div class="chron">
+      <div class="era rv"><div class="body"><div class="tag">BEFORE</div><h3>다섯 나라의 시대</h3><p>검과 마법이 발달한, 평범하고 평화로운 세계였다. 다섯 나라가 저마다의 왕을 섬기고 저마다의 신에게 기도했다. 특별한 권능이 깃든 돌, 룬은 그때부터 존재했다.</p></div><div class="dot"></div></div>
+      <div class="era rv"><div class="body"><div class="tag">CATASTROPHE</div><h3>탑의 강림</h3><p>어느 평화로운 날, 외신 아난케가 세계에 길고 높은 탑을 꽂아 넣었다. 탑을 중심으로 세계는 빠르게 썩어 들어갔다. 역병이 번지고 마물이 들끓었으며, 다섯 나라는 하나씩 무너졌다.</p></div><div class="dot"></div></div>
+      <div class="era now rv"><div class="body"><div class="tag">NOW</div><h3>남은 자들</h3><p>세계에 남은 것은 불사자를 중심으로 모인 토벌대와, 그들을 따르는 소수의 사람들뿐이다. 그들은 탑 아래에 모여, 한 층씩 탑을 오른다.</p></div><div class="dot"></div></div>
+    </div>
+    <div class="erosion rv">
+      <div class="tag">EROSION</div>
+      <h3>침식</h3>
+      <p>탑이 꽂힌 자리에서 시작된 부패는 해마다 바깥으로 번지고 있다. 아직 썩지 않은 땅도 언젠가는 닿는다. 바다 너머도 예외가 아니었다.<br>시간은 남은 자들의 편이 아니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="nations" data-floor="0" data-label="지상">
+  <div class="wrap">
+    <div class="head rv"><p class="num">II</p><h2>무너진 다섯 나라</h2><p>탑이 오기 전, 세계를 나누어 다스리던 나라들</p><div class="orn"><i></i></div></div>
+    <div class="nations">
+      <div class="nation rv">
+        <div class="id"><svg viewBox="0 0 42 42" fill="none" stroke="#d9b36c" stroke-width="1.3"><circle cx="21" cy="21" r="7"/><path d="M21 3v8M21 31v8M3 21h8M31 21h8M8 8l6 6M28 28l6 6M34 8l-6 6M14 28l-6 6"/></svg>
+          <div><h3>솔레인 왕국</h3><div class="rg">중앙 평원 · 태양의 기사 왕국</div></div></div>
+        <div><p class="lbl">ONCE</p><p>끝없는 밀밭과 마상시합의 나라. 태양신을 섬겼고, 기사도를 법보다 앞에 두었다.</p></div>
+        <div class="fall"><p class="lbl">FALL</p><p>탑은 솔레인의 왕도 한가운데에 꽂혔다. 왕국은 단 하룻밤 사이에 사라졌다.</p>
+          <div class="rem"><p class="lbl">REMAINS</p><p>무너진 왕도의 성벽. 지금은 토벌대의 거점 「기슭」이 되었다.</p></div></div>
+      </div>
+      <div class="nation rv">
+        <div class="id"><svg viewBox="0 0 42 42" fill="none" stroke="#a9c1cf" stroke-width="1.3"><path d="M21 3v36M5 12l32 18M37 12 5 30M17 6l4 4 4-4M17 36l4-4 4 4"/></svg>
+          <div><h3>하르발트</h3><div class="rg">북방 설원 · 서리 전사들의 부족 연합</div></div></div>
+        <div><p class="lbl">ONCE</p><p>혹한의 땅. 여러 부족이 족장 회의로 다스렸고, 강함을 가장 큰 미덕으로 여겼다.</p></div>
+        <div class="fall"><p class="lbl">FALL</p><p>밀려드는 마물에 맞서 다섯 나라 중 가장 오래 버텼다. 마지막 요새가 무너진 날, 눈보라 속으로 나간 자들은 돌아오지 않았다.</p>
+          <div class="rem"><p class="lbl">REMAINS</p><p>끝까지 싸운 자들의 노래. 그리고 토벌대에서 가장 사나운 전사들.</p></div></div>
+      </div>
+      <div class="nation rv">
+        <div class="id"><svg viewBox="0 0 42 42" fill="none" stroke="#d6a86a" stroke-width="1.3"><path d="M21 4l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/><circle cx="21" cy="21" r="2"/></svg>
+          <div><h3>사르마드</h3><div class="rg">남방 사막 · 별을 읽는 상인 도시들</div></div></div>
+        <div><p class="lbl">ONCE</p><p>오아시스마다 세워진 교역 도시들의 연합. 상인과 점성술사의 나라였다.</p></div>
+        <div class="fall"><p class="lbl">FALL</p><p>역병은 교역로를 따라 가장 빠르게 번졌다. 도시들은 하나씩 성문을 닫았고, 다시 열지 못했다.</p>
+          <div class="rem"><p class="lbl">REMAINS</p><p>흩어진 상단. 지금도 탑 아래에서 물자를 사고판다.</p></div></div>
+      </div>
+      <div class="nation rv">
+        <div class="id"><svg viewBox="0 0 42 42" fill="none" stroke="#7fa6b5" stroke-width="1.3"><path d="M3 16c6-5 12-5 18 0s12 5 18 0M3 24c6-5 12-5 18 0s12 5 18 0M3 32c6-5 12-5 18 0s12 5 18 0"/><path d="M21 4v8"/></svg>
+          <div><h3>벨마레</h3><div class="rg">서쪽 바다 · 항해와 학문의 해양 왕국</div></div></div>
+        <div><p class="lbl">ONCE</p><p>항구와 등대, 대도서관의 나라. 세계의 지도를 처음 그린 것도 벨마레의 학자들이었다.</p></div>
+        <div class="fall"><p class="lbl">FALL</p><p>사람들은 배를 타고 탑에서 먼 바다로 달아났다. 그러나 바다마저 썩어 들어갔고, 떠난 배는 한 척도 돌아오지 않았다.</p>
+          <div class="rem"><p class="lbl">REMAINS</p><p>세계 어디에도 도망칠 곳은 없다는 깨달음. 그리고 살아남은 학자들의 기록.</p></div></div>
+      </div>
+      <div class="nation rv">
+        <div class="id"><svg viewBox="0 0 42 42" fill="none" stroke="#e6e0d0" stroke-width="1.3"><path d="M9 39V19a12 12 0 0 1 24 0v20"/><path d="M21 9v20M15 16h12"/></svg>
+          <div><h3>아우렐리아 성국</h3><div class="rg">동방 고원 · 성교회가 다스리는 신정국</div></div></div>
+        <div><p class="lbl">ONCE</p><p>새하얀 성당과 순례길의 나라. 치유의 기적을 행하는 사제들이 있었다.</p></div>
+        <div class="fall"><p class="lbl">FALL</p><p>교회는 탑을 신의 심판으로 받아들인 자들과 맞서 싸우려는 자들로 갈라졌다. 성국은 마물이 아니라 내전으로 무너졌다.</p>
+          <div class="rem"><p class="lbl">REMAINS</p><p>둘로 갈라진 신앙. 한쪽은 토벌대의 치유사가 되었고, 다른 쪽은 종언의 교단이 되었다.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tower" class="tower" data-floor="0" data-label="지상">
+  <div class="wrap split">
+    <div class="rv">
+      <p class="num" style="text-align:left">III</p>
+      <h2 style="margin-bottom:28px">탑</h2>
+      <dl class="facts">
+        <div><dt>HEIGHT</dt><dd>구름 위, 끝을 알 수 없음</dd></div>
+        <div><dt>FORM</dt><dd>로마네스크 원통형 석탑</dd></div>
+        <div><dt>FLOORS</dt><dd>100층</dd></div>
+        <div><dt>DOMAINS</dt><dd>20개의 영역</dd></div>
+      </dl>
+    </div>
+    <ol class="laws rv">
+      <li><b>탑의 안은 밖보다 넓다.</b> 공간이 뒤틀려 있어, 한 층이 하나의 땅만큼 넓기도 하다.</li>
+      <li><b>우회는 없다.</b> 하늘을 날아 정상에 닿으려던 자들은 모두 실패했다.</li>
+      <li><b>다섯 층마다 지배자가 있다.</b> 각 지배자는 자신의 다섯 층을 제 뜻대로 비틀어 하나의 영역으로 만들었다.</li>
+      <li><b>지배자를 쓰러뜨려야 길이 열린다.</b> 탑을 오르는 방법은 오직 이것뿐이다.</li>
+    </ol>
+  </div>
+  <div class="wrap climb">
+    <h3 class="sub-h rv">오르는 자의 규칙</h3>
+    <div class="rules">
+      <div class="rule rv"><div class="k">MILESTONE</div><b>이정석</b><p>각 영역의 입구와 지배자의 방 앞에 놓인 오래된 돌. 한 번 손을 댄 이정석 사이는 자유롭게 오갈 수 있고, 기슭으로도 돌아갈 수 있다.</p></div>
+      <div class="rule rv"><div class="k">REVIVAL</div><b>되살아남</b><p>불사자가 죽으면 마지막으로 손댄 이정석 곁에서 깨어난다. 몸은 돌아오지만, 죽음의 기억은 사라지지 않는다.</p></div>
+      <div class="rule rv"><div class="k">CONQUEST</div><b>정복된 영역</b><p>지배자가 쓰러지면 영역의 비틀림은 서서히 잦아든다. 마물이 사라지지는 않지만, 쉬어 갈 수 있을 만큼은 고요해진다.</p></div>
+      <div class="rule rv"><div class="k">MORTALS</div><b>필멸자</b><p>불사자가 아닌 자도 탑에 들어갈 수는 있다. 다만 그들에게 두 번째 기회는 없다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="rune" data-floor="0" data-label="지상">
+  <div class="wrap">
+    <div class="head rv"><p class="num">IV</p><h2>룬과 불사자</h2><p>탑을 오를 수 있는 것은 오직 죽지 못하는 자들뿐이다</p><div class="orn"><i></i></div></div>
+    <div class="pair">
+      <div class="card rv">
+        <svg class="rune-ico" viewBox="0 0 48 48" fill="none" stroke="#d9b36c" stroke-width="1.4"><path d="M24 4 40 24 24 44 8 24Z"/><path d="M24 12v24M17 20l14 8M31 20l-14 8"/></svg>
+        <h3>룬</h3>
+        <ul>
+          <li>재앙 이전부터 존재한, 손바닥만 한 돌 모양의 권능.</li>
+          <li>손에 꼭 쥐면 몸에 흡수되어 사라진다.</li>
+          <li>한 사람은 단 하나의 룬만 품을 수 있다.</li>
+          <li>룬마다 고유한 무력이나 이능을 부여한다.</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <svg class="rune-ico" viewBox="0 0 48 48" fill="none" stroke="#b5543f" stroke-width="1.4"><circle cx="24" cy="24" r="18"/><path d="M24 6v36M14 16c6 4 14 4 20 0M14 32c6-4 14-4 20 0"/></svg>
+        <h3>불사자</h3>
+        <ul>
+          <li>탑의 정상에 놓인 타락한 룬, 황금의 룬이 세계의 모든 룬과 이어졌다.</li>
+          <li>그 영향으로, 재앙 이전에 룬을 품었던 소수가 죽어도 되살아나는 불사자가 되었다.</li>
+          <li>황금의 룬이 사라지기 전까지, 이 죽음의 저주는 끝나지 않는다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="base" class="tower" data-floor="0" data-label="지상">
+  <div class="wrap">
+    <div class="head rv"><p class="num">V</p><h2>탑 아래, 기슭</h2><p>무너진 솔레인 왕도의 성벽 위에 세운, 세계의 마지막 거점</p><div class="orn"><i></i></div></div>
+    <div class="places">
+      <div class="place rv"><b>다섯 깃발의 광장</b><p>무너진 다섯 나라의 깃발이 나란히 걸린 곳. 토벌대의 맹세는 이 깃발 아래에서 이루어진다.</p></div>
+      <div class="place rv"><b>대장간</b><p>탑에서 가져온 마물의 뼈와 낯선 금속으로 무기를 벼린다. 불이 꺼진 날은 하루도 없다.</p></div>
+      <div class="place rv"><b>상단의 천막</b><p>사르마드 상인들이 꾸린 보급소. 무엇이든 팔지만, 값은 늘 탑 안에서 가져온 것으로 치른다.</p></div>
+      <div class="place rv"><b>치유원</b><p>아우렐리아 출신 사제들이 지키는 곳. 죽지 않는다고 해서 다치지 않는 것은 아니다.</p></div>
+      <div class="place rv"><b>기록관</b><p>벨마레 학자들이 탑의 지도와 공략 기록, 영역마다 쓰러진 자들의 이름을 남기는 곳.</p></div>
+      <div class="place rv"><b>이름 없는 묘지</b><p>필멸자들이 묻히는 곳. 불사자는 이곳에 묻힐 수 없다.</p></div>
+    </div>
+    <h3 class="sub-h rv">남은 자들</h3>
+    <div class="factions">
+      <div class="faction rv"><div class="lbl">THE VANGUARD</div><h3>토벌대</h3><p>다섯 나라 출신의 불사자들이 모인 무리. 목표는 하나, 정상의 황금의 룬이다. 다만 그것을 손에 넣은 뒤 무엇을 할지는 저마다 다르다.</p></div>
+      <div class="faction neu rv"><div class="lbl">THE MORTALS</div><h3>필멸자들</h3><p>불사자가 아닌 생존자들. 대장장이와 상인, 짐꾼과 사제로서 토벌대를 떠받친다. 그들이 없으면 토벌대도 오래 버티지 못한다.</p></div>
+      <div class="faction foe rv"><div class="lbl">THE CULT OF ENDING</div><h3>종언의 교단</h3><p>아난케를 필연의 신으로 섬기는 자들. 세계의 끝은 이미 정해진 결말이라 믿으며, 정상을 노리는 자들을 방해한다. 스스로 탑에 들어가 영역에 몸을 바치는 자도 있다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="domains" data-floor="1" data-label="1F">
+  <div class="wrap">
+    <div class="head rv"><p class="num">VI</p><h2>스무 개의 영역</h2><p>다섯 층마다 하나의 세계, 그리고 그곳의 지배자</p><div class="orn"><i></i></div></div>
+    <div id="tiers"></div>
+  </div>
+</section>
+
+<section id="golden" class="finale" data-floor="100" data-label="정상">
+  <div class="wrap">
+    <div class="sigil rv"><div class="glow"></div>
+      <svg viewBox="0 0 170 170" fill="none" stroke="#d9b36c" stroke-width="1.2">
+        <circle cx="85" cy="85" r="80" opacity=".35"/><circle cx="85" cy="85" r="62" opacity=".6"/>
+        <path d="M85 18 130 85 85 152 40 85Z"/><path d="M85 40v90M58 70l54 30M112 70l-54 30"/>
+        <circle cx="85" cy="85" r="6" fill="#d9b36c"/>
+      </svg>
+    </div>
+    <div class="head rv" style="margin-bottom:40px"><p class="num">VII</p><h2>황금의 룬</h2><div class="orn"><i></i></div></div>
+    <div class="narrow rv">
+      <p>탑의 최상층에는 외신이 탑과 함께 심어 놓은 타락한 룬, 황금의 룬이 있다.</p>
+      <p>맑은 밤이면 구름 위 탑 꼭대기에서 금빛이 맥박처럼 깜빡인다.<br>남은 자들은 그것을 「정상의 불빛」이라 부른다.</p>
+      <p>그것을 손에 넣는 순간 탑은 스러지고, 외신은 이 세계를 떠난다.<br>그리고 그것을 쥔 자가 다음 세계의 주인이 된다.</p>
+      <p class="ask">누가 정상에 서는가.<br>그리고 그 손으로, 어떤 세계를 고르는가.</p>
+    </div>
+  </div>
+</section>
+
+<section id="allies" class="allies" data-floor="100" data-label="정상">
+  <div class="wrap">
+    <div class="panel rv">
+      <p class="num">VIII</p>
+      <h2>함께 오를 자들</h2>
+      <div class="orn"><i></i></div>
+      <div class="slots" aria-hidden="true"><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span></div>
+      <p style="color:var(--mute);margin:18px 0 0">무너진 다섯 나라에서 온 불사자들.<br>함께 탑을 오를 동료들은 곧 공개됩니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="glossary" data-floor="100" data-label="정상">
+  <div class="wrap">
+    <div class="head rv"><p class="num">IX</p><h2>용어</h2><p>탑 아래에서 쓰이는 말들</p><div class="orn"><i></i></div></div>
+    <dl class="gloss rv">
+      <div><dt>아난케</dt><dd>세계에 탑을 꽂아 넣은 외신. 이 모든 재앙의 원흉.</dd></div>
+      <div><dt>탑</dt><dd>구름 위까지 솟은 100층의 석탑. 안은 밖보다 훨씬 넓다.</dd></div>
+      <div><dt>영역</dt><dd>지배자가 다섯 층을 제 뜻대로 비틀어 만든 하나의 세계.</dd></div>
+      <div><dt>지배자</dt><dd>영역의 주인. 쓰러뜨려야 위층으로 가는 길이 열린다.</dd></div>
+      <div><dt>룬</dt><dd>재앙 이전부터 존재한 권능의 돌. 한 사람당 하나만 품을 수 있다.</dd></div>
+      <div><dt>황금의 룬</dt><dd>탑 정상의 타락한 룬. 손에 넣은 자가 다음 세계의 주인이 된다.</dd></div>
+      <div><dt>불사자</dt><dd>황금의 룬의 영향으로 죽어도 되살아나는 룬의 소유자.</dd></div>
+      <div><dt>필멸자</dt><dd>불사자가 아닌 생존자. 탑 안에서 죽으면 돌아오지 못한다.</dd></div>
+      <div><dt>토벌대</dt><dd>탑을 오르는 불사자들의 무리.</dd></div>
+      <div><dt>기슭</dt><dd>탑 아래, 무너진 솔레인 왕도에 세운 마지막 거점.</dd></div>
+      <div><dt>이정석</dt><dd>탑 안의 오래된 돌. 오가는 길이자 불사자가 되살아나는 자리.</dd></div>
+      <div><dt>침식</dt><dd>탑에서부터 번져 나가는 세계의 부패.</dd></div>
+      <div><dt>마물</dt><dd>침식과 함께 나타난 초자연적인 존재들.</dd></div>
+      <div><dt>종언의 교단</dt><dd>아난케를 필연의 신으로 섬기며 세계의 끝을 기다리는 자들.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer><b>TOWER</b><br>챗봇 「Tower」 세계관 설정집 · 초안</footer>
+
+<dialog id="dlg" aria-labelledby="d-name">
+  <div class="dlg">
+    <div class="pic"><img id="d-img" alt=""></div>
+    <div class="txt">
+      <button class="x" type="button" aria-label="닫기" data-close>×</button>
+      <div class="fl" id="d-fl"></div>
+      <h3 id="d-name"></h3>
+      <p class="rec" id="d-rec"></p>
+      <div class="lbl">DOMAIN</div>
+      <p id="d-env"></p>
+      <div id="d-extra"></div>
+      <div class="nav"><button type="button" id="d-prev">← 아래층</button><button type="button" id="d-next">위층 →</button></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const Z = [
+ ["01-baldor","영웅 발도르","무너진 성문과 마상시합장","관중이 떠난 시합장에서, 영웅은 아직도 다음 도전자를 기다린다.",{mon:["주인 잃은 갑주","뼈만 남은 군마","녹슨 파수병","박수치는 군중"]}],
+ ["02-tyche","망각의 티케","끝없이 이어진 서고","이곳의 책은 펼치는 순간 글자를 잃는다. 기록된 모든 것이 천천히 잊혀 간다."],
+ ["03-erebos","썩은 습지의 에레보스","숨이 턱 막히는 고온다습한 습지","숨을 들이쉴 때마다 썩은 물의 열기가 폐를 채운다. 늪 한가운데에서 무언가가 맥박친다."],
+ ["04-ophidia","맹독의 오피디아","맹독의 꽃이 가득 피어난 아름다운 장원","탑에서 가장 아름다운 정원. 그 향기를 오래 맡은 자는 돌아오지 않았다."],
+ ["05-nekheb","신기루의 네케브","신기루가 끝없이 비치는 사막","눈에 보이는 오아시스는 모두 거짓이다. 그림자만이 진짜 방향을 가리킨다."],
+ ["06-nina","겨울의 딸 니나","만년설과 얼음으로 빚은 성, 그치지 않는 눈보라","눈보라가 그친 적은 한 번도 없다. 성의 주인은 맨발로 그 안을 걷는다."],
+ ["07-lydia","재의 성녀 리디아","불탄 수도원의 잔해, 눈처럼 내리는 재","재가 눈처럼 내려앉는 폐허. 이곳의 기도는 아직 끝나지 않았다."],
+ ["08-altar","황혼의 제단","늘 해질녘인 험준한 바위산","주인 없는 영역. 거대한 두 손이 저물지 못한 태양을 받쳐 들고 있다. 제단에 올라 해를 지게 하는 자만이 위로 오를 수 있다. 그 손이 옛 솔레인 사람들이 섬기던 태양신의 것이라는 말이 있다.",{special:true,clear:"제단에 올라 제물을 바치고, 태양을 지게 할 것"}],
+ ["09-cassandra","타락한 사제 카산드라","새하얀 대성당과 긴 회랑, 푸른 초원","탑에서 가장 깨끗한 곳. 그래서 가장 믿을 수 없는 곳."],
+ ["10-dragoon","번갯구름의 용기사","끝없는 비와 번개, 자욱한 뇌운이 깔린 넓은 협곡","번개가 내리칠 때마다, 구름 속에서 거대한 날개의 그림자가 비친다."],
+ ["11-fox","꿈을 먹는 여우","모든 것이 거꾸로 된 과거의 마을","발밑에는 구름이 흐르고, 머리 위로 뒤집힌 지붕들이 매달려 있다. 어딘가 그리운 풍경이다."],
+ ["12-bard","비명을 지르는 음유시인","끝없이 이어진 화려한 바로크 극장","객석은 텅 비어 있는데, 박수 소리는 그치지 않는다."],
+ ["13-modrex","검은 태양의 모드렉스","항상 낮인 왕궁, 하늘에 뜬 검은 태양","밤이 오지 않는 왕궁. 하늘의 태양은 빛 대신 그림자를 내리쬔다."],
+ ["14-warden","천 개의 눈을 가진 파수목","울창한 활엽수림, 위로 오를수록 황폐해지는 숲","숲에 들어선 순간부터, 누군가 지켜보고 있다는 감각이 사라지지 않는다."],
+ ["15-lampkeeper","빛을 두려워하는 등불지기","빛 한 줄기 없는 좁은 미로","의지할 것은 손에 든 등불 하나뿐이다. 그리고 그 빛을 노리는 것이 있다."],
+ ["16-azazel","화염에 휩싸인 아자젤","활화산이 밀집한 화산 지대, 용암으로 가득한 땅","땅이 끓고 하늘이 탄다. 불길 한가운데에서 무언가가 고통스럽게 울부짖는다."],
+ ["17-thanatos","심해의 군주 타나토스","물속에 잠긴 수중 도시, 이끼 낀 건물의 잔해","가라앉은 도시의 거리를 익사한 자들이 천천히 떠다닌다."],
+ ["18-king","웃지 않는 것들의 왕","옥좌 말고는 아무것도 없는 텅 빈 방의 연속","방마다 옥좌가 있고, 옥좌마다 같은 자가 앉아 있다. 어느 것이 진짜인지는 아무도 모른다."],
+ ["19-starweaver","별을 엮는 자","천장 대신 밤하늘이 비치는 곳","별자리가 지워지고, 다시 그려지기를 끝없이 반복한다."],
+ ["20-finger","아난케의 열한 번째 손가락","공간의 비틀림 없이 탑의 내부를 그대로 간직한 곳","특별할 것 없는 평범한 석조 탑의 내부. 그래서 더 두렵다."]
+];
+const T = [["1–25F","하층","무너진 세계의 흔적이 아직 남아 있는 곳"],["26–50F","중층","혹독한 자연과 꺼지지 않는 신앙"],["51–75F","상층","현실의 법칙이 무너지기 시작하는 곳"],["76–100F","최상층","외신에게 가장 가까운 곳"]];
+const fl = i => `${i*5+1}–${i*5+5}F`;
+const host = document.getElementById('tiers');
+T.forEach((t,ti)=>{
+  const el = document.createElement('div'); el.className='tier';
+  el.dataset.floor=ti*25+1; el.dataset.label=t[0];
+  el.innerHTML = `<div class="tier-h rv"><span class="range">${t[0]}</span><h3>${t[1]}</h3><span class="d">${t[2]}</span></div><div class="grid"></div>`;
+  const g = el.querySelector('.grid');
+  for(let i=ti*5;i<ti*5+5;i++){
+    const z=Z[i], b=document.createElement('button');
+    b.type='button'; b.className='zone rv'+(z[4]&&z[4].special?' special':''); b.dataset.i=i;
+    b.innerHTML=`<img src="img/bosses/${z[0]}.webp" alt="${z[1]}" loading="lazy"><span class="fl">${fl(i)}</span><span class="nm">${z[1]}<small>${z[2]}</small></span>`;
+    b.style.transitionDelay=(i%5)*60+'ms';
+    g.appendChild(b);
+  }
+  host.appendChild(el);
+});
+
+/* 대화상자 */
+const dlg=document.getElementById('dlg'); let cur=0;
+function show(i){
+  cur=(i+Z.length)%Z.length; const z=Z[cur], x=z[4]||{};
+  document.getElementById('d-img').src=`img/bosses/${z[0]}.webp`;
+  document.getElementById('d-img').alt=z[1];
+  document.getElementById('d-fl').textContent=fl(cur)+(x.special?' · 지배자 없음':'');
+  document.getElementById('d-name').textContent=z[1];
+  document.getElementById('d-rec').textContent=z[3];
+  document.getElementById('d-env').textContent=z[2];
+  let ex='';
+  if(x.clear) ex+=`<div class="lbl">CLEAR</div><p>${x.clear}</p>`;
+  if(x.mon) ex+=`<div class="lbl">FIELD</div><p>${x.mon.join(' · ')}</p>`;
+  document.getElementById('d-extra').innerHTML=ex;
+}
+host.addEventListener('click',e=>{const b=e.target.closest('.zone'); if(!b) return; show(+b.dataset.i); dlg.showModal();});
+document.getElementById('d-prev').onclick=()=>show(cur-1);
+document.getElementById('d-next').onclick=()=>show(cur+1);
+dlg.addEventListener('click',e=>{ if(e.target===dlg||e.target.hasAttribute('data-close')) dlg.close(); });
+dlg.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') show(cur-1); if(e.key==='ArrowRight') show(cur+1); });
+
+/* 등장 효과 */
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('on'); io.unobserve(e.target);} }),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* 상단 바 · 우측 점 */
+const NAV=[["world","세계"],["nations","다섯 나라"],["tower","탑"],["rune","룬과 불사자"],["base","기슭"],["domains","영역"],["golden","황금의 룬"],["allies","동료"],["glossary","용어"]];
+const navList=document.getElementById('nav-list'), dots=document.getElementById('dots'), navEl=document.querySelector('.nav');
+NAV.forEach(([id,t])=>{
+  navList.insertAdjacentHTML('beforeend',`<li><a class="l" href="#${id}" data-id="${id}">${t}</a></li>`);
+  dots.insertAdjacentHTML('beforeend',`<a href="#${id}" data-id="${id}" aria-label="${t}"><span>${t}</span><i></i></a>`);
+});
+const navSecs=NAV.map(([id])=>document.getElementById(id));
+let activeId='';
+function navState(){
+  navEl.classList.toggle('solid',scrollY>innerHeight*.6);
+  let id='';
+  for(const s of navSecs){ if(s.getBoundingClientRect().top<=innerHeight*.35) id=s.id; }
+  if(id===activeId) return; activeId=id;
+  document.querySelectorAll('[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  const cur=navList.querySelector(`a[data-id="${id}"]`);
+  if(cur){ const ul=navList, l=cur.offsetLeft-ul.clientWidth/2+cur.clientWidth/2; ul.scrollTo({left:l,behavior:'smooth'}); }
+}
+addEventListener('scroll',navState,{passive:true}); navState();
+
+/* 층 게이지 */
+const fill=document.querySelector('.gauge .fill'), mark=document.querySelector('.gauge .mark'), lab=document.querySelector('.gauge .lab'), bar=document.querySelector('.nav .prog');
+const tracked=[...document.querySelectorAll('[data-floor]')];
+function gauge(){
+  const mid=innerHeight*.5; let best=tracked[0];
+  for(const el of tracked){ const r=el.getBoundingClientRect(); if(r.top<=mid && r.bottom>0) best=el; }
+  const f=+best.dataset.floor, p=f/100*100;
+  fill.style.height=p+'%'; mark.style.bottom=p+'%'; lab.style.bottom=p+'%'; lab.textContent=best.dataset.label;
+  const sp=scrollY/(document.documentElement.scrollHeight-innerHeight||1); bar.style.width=(sp*100)+'%';
+}
+addEventListener('scroll',gauge,{passive:true}); addEventListener('resize',gauge); gauge();
+</script>
 </body>
 </html>
