@@ -68,15 +68,16 @@ section,header{scroll-margin-top:56px}
 .hero::before{content:"";position:absolute;inset:0;background:url(img/hero.webp) center 30%/cover no-repeat;z-index:-2;transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,18,.15) 0%,rgba(14,16,18,.05) 40%,rgba(14,16,18,.75) 75%,var(--bg) 100%)}
 @keyframes drift{to{transform:scale(1.1) translateY(-1.5%)}}
-.hero .inner{padding:0 16px 13vh;max-width:760px}
-.hero h1{margin:0 0 22px;font-weight:400;line-height:1}
-.hero h1 .en{display:flex;align-items:center;justify-content:center;gap:18px;font-family:var(--latin);font-weight:700;font-size:clamp(14px,2.6vw,24px);letter-spacing:.46em;color:var(--rune);margin:0 0 18px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.hero .inner::before{content:"";position:absolute;left:50%;top:40%;width:min(900px,130vw);height:70%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(10,11,12,.5),transparent);z-index:-1;pointer-events:none}
+.hero .inner{padding:0 16px 18vh;position:relative;max-width:760px}
+.hero h1{margin:0 0 26px;font-weight:400;line-height:1}
+.hero h1 .en{display:flex;align-items:center;justify-content:center;gap:18px;font-family:var(--latin);font-weight:700;font-size:clamp(14px,2.6vw,24px);letter-spacing:.46em;color:var(--rune);margin:0 0 18px;text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.85)}
 .hero h1 .en span{padding-left:.46em;white-space:nowrap;flex:none}
 .hero h1 .en::before,.hero h1 .en::after{content:"";flex:0 1 72px;height:1px;background:linear-gradient(90deg,transparent,var(--rune))}
 .hero h1 .en::after{background:linear-gradient(270deg,transparent,var(--rune))}
-.hero h1 .ko{display:block;font-family:var(--display);font-size:clamp(60px,12vw,132px);letter-spacing:.08em;padding-left:.08em;color:var(--title);text-shadow:0 4px 40px rgba(0,0,0,.65)}
+.hero h1 .ko{display:block;font-family:var(--display);font-size:clamp(48px,8.6vw,100px);letter-spacing:.1em;padding-left:.1em;color:var(--title);text-shadow:0 4px 40px rgba(0,0,0,.65)}
 .hero .sub{font-family:var(--display);font-size:clamp(18px,2.6vw,24px);color:var(--title);margin:0 0 26px;letter-spacing:.08em}
-.hero .lead{color:#d8d2c3;margin:0 auto;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.hero .lead{font-family:var(--display);font-size:clamp(17px,2.2vw,21px);letter-spacing:.06em;color:#d8d2c3;margin:0 auto;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .cue{margin-top:44px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--mute);text-decoration:none;letter-spacing:.2em}
 .cue i{width:1px;height:46px;background:linear-gradient(var(--rune),transparent);animation:cue 2.4s ease-in-out infinite}
 @keyframes cue{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:bottom}}
@@ -309,8 +310,7 @@ footer b{font-family:var(--latin);letter-spacing:.3em;color:var(--rune);font-wei
 <header class="hero" id="top" data-floor="0" data-label="지상">
   <div class="inner">
     <h1><span class="en"><span>TOWER OF ANANKE</span></span><span class="ko">아난케의 탑</span></h1>
-    <p class="sub">탑을 오르는 자들의 기록</p>
-    <p class="lead">외신이 꽂아 넣은 탑이 세계를 침식하고 있다.<br>죽지 못하는 자들은 오늘도 정상을 향해 오른다.</p>
+    <p class="lead">죽지 못하는 자들은, 오늘도 탑을 오른다.</p>
     <a class="cue" href="#prologue">오르기 시작하다<i></i></a>
   </div>
 </header>
