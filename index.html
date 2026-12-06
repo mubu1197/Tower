@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>아난케의 탑 — TOWER</title>
+<title>아난케의 탑 — Tower of Ananke</title>
 <meta name="description" content="외신이 꽂아 넣은 탑, 죽지 못하는 불사자들, 그리고 정상의 황금의 룬. 챗봇 「아난케의 탑」 세계관 설정집.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +32,7 @@ a{color:inherit}
 ::selection{background:var(--rune-dim);color:var(--title)}
 
 /* ── 층 게이지 ── */
+#ash{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 .gauge{position:fixed;left:28px;top:50%;transform:translateY(-50%);height:min(62vh,560px);width:44px;z-index:20;pointer-events:none}
 .gauge .rail{position:absolute;left:21px;top:0;bottom:0;width:1px;background:linear-gradient(var(--rune-dim),var(--line) 30%,var(--line))}
 .gauge .fill{position:absolute;left:21px;bottom:0;width:1px;height:0;background:var(--rune);box-shadow:0 0 8px var(--rune);transition:height .5s ease}
@@ -68,9 +69,12 @@ section,header{scroll-margin-top:56px}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,18,.15) 0%,rgba(14,16,18,.05) 40%,rgba(14,16,18,.75) 75%,var(--bg) 100%)}
 @keyframes drift{to{transform:scale(1.1) translateY(-1.5%)}}
 .hero .inner{padding:0 16px 13vh;max-width:760px}
-.eyebrow{font-family:var(--latin);letter-spacing:.42em;font-size:12px;color:var(--rune);margin:0 0 18px}
-.hero h1{font-family:var(--latin);font-weight:700;font-size:clamp(56px,13vw,148px);letter-spacing:.24em;margin:0 0 6px -.24em;padding-left:.24em;color:var(--title);line-height:1;text-shadow:0 4px 40px rgba(0,0,0,.6)}
-.hero .ktitle{font-family:var(--display);font-size:clamp(26px,4.4vw,40px);color:var(--rune);margin:4px 0 10px;letter-spacing:.32em;padding-left:.32em;text-shadow:0 2px 20px rgba(0,0,0,.7)}
+.hero h1{margin:0 0 22px;font-weight:400;line-height:1}
+.hero h1 .en{display:flex;align-items:center;justify-content:center;gap:18px;font-family:var(--latin);font-weight:700;font-size:clamp(14px,2.6vw,24px);letter-spacing:.46em;color:var(--rune);margin:0 0 18px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.hero h1 .en span{padding-left:.46em;white-space:nowrap;flex:none}
+.hero h1 .en::before,.hero h1 .en::after{content:"";flex:0 1 72px;height:1px;background:linear-gradient(90deg,transparent,var(--rune))}
+.hero h1 .en::after{background:linear-gradient(270deg,transparent,var(--rune))}
+.hero h1 .ko{display:block;font-family:var(--display);font-size:clamp(60px,12vw,132px);letter-spacing:.08em;padding-left:.08em;color:var(--title);text-shadow:0 4px 40px rgba(0,0,0,.65)}
 .hero .sub{font-family:var(--display);font-size:clamp(18px,2.6vw,24px);color:var(--title);margin:0 0 26px;letter-spacing:.08em}
 .hero .lead{color:#d8d2c3;margin:0 auto;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .cue{margin-top:44px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--mute);text-decoration:none;letter-spacing:.2em}
@@ -294,8 +298,9 @@ footer b{font-family:var(--latin);letter-spacing:.3em;color:var(--rune);font-wei
   <span class="end t">100F</span>
   <div class="rail"></div><div class="fill"></div><div class="mark"></div><div class="lab">지상</div>
 </div>
+<canvas id="ash" aria-hidden="true"></canvas>
 <nav class="nav" aria-label="섹션 이동">
-  <a class="brand" href="#top">TOWER</a>
+  <a class="brand" href="#top">ANANKE</a>
   <ul id="nav-list"></ul>
   <div class="prog"></div>
 </nav>
@@ -303,9 +308,7 @@ footer b{font-family:var(--latin);letter-spacing:.3em;color:var(--rune);font-wei
 
 <header class="hero" id="top" data-floor="0" data-label="지상">
   <div class="inner">
-    <p class="eyebrow">THE TOWER OF ANANKE</p>
-    <h1>TOWER</h1>
-    <p class="ktitle">아난케의 탑</p>
+    <h1><span class="en"><span>TOWER OF ANANKE</span></span><span class="ko">아난케의 탑</span></h1>
     <p class="sub">탑을 오르는 자들의 기록</p>
     <p class="lead">외신이 꽂아 넣은 탑이 세계를 침식하고 있다.<br>죽지 못하는 자들은 오늘도 정상을 향해 오른다.</p>
     <a class="cue" href="#prologue">오르기 시작하다<i></i></a>
@@ -514,7 +517,7 @@ footer b{font-family:var(--latin);letter-spacing:.3em;color:var(--rune);font-wei
   </div>
 </section>
 
-<footer><b>TOWER</b><br>챗봇 「아난케의 탑」 세계관 설정집 · 초안</footer>
+<footer><b>TOWER OF ANANKE</b><br>챗봇 「아난케의 탑」 세계관 설정집 · 초안</footer>
 
 <dialog id="dlg" aria-labelledby="d-place">
   <div class="dlg">
@@ -645,6 +648,47 @@ function gauge(){
   const sp=scrollY/(document.documentElement.scrollHeight-innerHeight||1); bar.style.width=(sp*100)+'%';
 }
 addEventListener('scroll',gauge,{passive:true}); addEventListener('resize',gauge); gauge();
+</script>
+<script>
+// 잿가루
+(()=>{
+  const cv=document.getElementById('ash'),cx=cv.getContext('2d');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let W,H,D,N,A=[];
+  function size(){D=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*D;H=cv.height=innerHeight*D;N=Math.round(Math.min(70,Math.max(28,innerWidth*innerHeight/22000)))}
+  addEventListener('resize',size);size();
+  const GREY=['#a8a49c','#bdb7ab','#8e8a83','#cfc8b8'];
+  function mk(top){
+    const ember=Math.random()<.22;
+    return{x:Math.random()*W,y:top?-10*D:Math.random()*H,
+      s:(ember?.9+Math.random()*1.3:1.6+Math.random()*2.6)*D,
+      vy:(.12+Math.random()*.32)*D,vx:(Math.random()*.16-.05)*D,
+      r:Math.random()*6.28,vr:(Math.random()-.5)*.02,w:Math.random()*6.28,ws:.006+Math.random()*.012,
+      a:.35+Math.random()*.4,ember,c:GREY[Math.random()*GREY.length|0],f:Math.random()*6.28};
+  }
+  for(let i=0;i<N;i++)A.push(mk());
+  function draw(p){
+    if(p.ember){
+      const g=.55+.45*Math.sin(p.f);
+      cx.globalAlpha=p.a*.35*g;cx.fillStyle='#d9b36c';
+      cx.beginPath();cx.arc(p.x,p.y,p.s*3.2,0,6.28);cx.fill();
+      cx.globalAlpha=Math.min(1,p.a*1.4)*g;cx.fillStyle='#f3d79a';
+      cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.28);cx.fill();
+    }else{
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(1,Math.abs(Math.sin(p.w))*.55+.35);
+      cx.globalAlpha=p.a;cx.fillStyle=p.c;
+      cx.beginPath();cx.moveTo(-p.s,-p.s*.3);cx.lineTo(p.s*.2,-p.s*.8);cx.lineTo(p.s,p.s*.1);cx.lineTo(-p.s*.1,p.s*.7);cx.closePath();cx.fill();
+      cx.restore();
+    }
+  }
+  function tick(){
+    cx.clearRect(0,0,W,H);
+    A=A.filter(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(p.w)*.25*D;p.r+=p.vr;p.w+=p.ws;p.f+=.03;draw(p);return p.y<H+20*D&&p.x>-20*D&&p.x<W+20*D});
+    while(A.length<N)A.push(mk(true));
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
 </script>
 </body>
 </html>
